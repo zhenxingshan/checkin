@@ -571,6 +571,11 @@
     color: #1B8C5A;
 }
 
+/* 次数用完：中性灰提示，明确告知不是功能坏了、下月自动恢复 */
+.makeup-used-up {
+    color: #A0A7B4;
+}
+
 /* 正在长按倒计时的格子，用橙色描边明确反馈 */
 .cal-cell.is-holding {
     box-shadow: 0 0 0 4rpx #F0802A;

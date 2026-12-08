@@ -176,6 +176,7 @@
                     <block wx:else>
                         <text wx:if="{{todaySigned}}" class="cal-cancel-tip">长按今天已签到的日期 5 秒，可撤销今日签到</text>
                         <text wx:if="{{makeupEnabled && makeupUsed < makeupLimit}}" class="cal-cancel-tip makeup-tip">长按昨天（3 秒）可补签 · 本月剩余 {{makeupLimit - makeupUsed}} 次</text>
+                        <text wx:elif="{{makeupEnabled && makeupUsed >= makeupLimit}}" class="cal-cancel-tip makeup-used-up">本月补签次数已用完（{{makeupUsed}}/{{makeupLimit}}），下月 1 号自动恢复</text>
                     </block>
                 </view>
             </view>
