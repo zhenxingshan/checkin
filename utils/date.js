@@ -41,7 +41,7 @@ function monthPrefix(year, month) {
 }
 
 // 周一开头的月历格子，前置空格用 blank 占位。
-function buildMonthCells(year, month, signedMap, todayText) {
+function buildMonthCells(year, month, signedMap, todayText, makeupMap) {
     const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
     const total = daysInMonth(year, month);
     const yesterdayText = shiftDate(todayText, -1);
@@ -57,6 +57,7 @@ function buildMonthCells(year, month, signedMap, todayText) {
             day: day,
             date: date,
             signed: !!signedMap[date],
+            isMakeup: !!(makeupMap && makeupMap[date]),
             isToday: date === todayText,
             isYesterday: date === yesterdayText,
             isFuture: date > todayText,

@@ -606,6 +606,11 @@
     font-size: 18rpx;
 }
 
+.makeup-check {
+    font-size: 17rpx;
+    font-weight: 600;
+}
+
 .legend {
     display: flex;
     justify-content: center;
@@ -694,6 +699,11 @@
 .record-tag.earned {
     background: #FFF3DC;
     color: #B7791F;
+}
+
+.record-tag.makeup-tag {
+    background: #E4F7EE;
+    color: #1B8C5A;
 }
 
 .profile-head {

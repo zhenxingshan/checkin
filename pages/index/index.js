@@ -51,7 +51,7 @@ const DEFAULT_POINTS = {
     total: 0, today: 0, streak: 0, gained: 0,
     per_checkin: 1, next_stage_days: 3, max: 5,
     base: 1, step_days: 3, step_points: 1,
-    makeup_enabled: false, makeup_used: 0, makeup_limit: 5,
+    makeup_enabled: false, makeup_used: 0, makeup_limit: 5, makeup_unlimited: false,
 };
 
 // 鼓励语的人员因子：由 openid 本地派生，只参与选句计算，不写日志、不上传。
@@ -80,6 +80,7 @@ function normalizePoints(view) {
         makeup_enabled: raw.makeup_enabled === true,
         makeup_used: num('makeup_used', 0),
         makeup_limit: num('makeup_limit', 5),
+        makeup_unlimited: raw.makeup_unlimited === true,
     };
 }
 
@@ -170,6 +171,8 @@ Page({
         holdDate: '',
         cancelBusy: false,
         makeupBusy: false,
+        // 补签次数白名单：命中者不受每月次数限制。
+        makeupUnlimited: false,
         weekdays: ['一', '二', '三', '四', '五', '六', '日'],
         calendarCells: [],
         stats: { monthCount: 0, totalCount: 0, streak: 0 },
@@ -291,6 +294,7 @@ Page({
                     makeupEnabled: false,
                     makeupUsed: 0,
                     makeupLimit: 5,
+                    makeupUnlimited: false,
                     recentRecords: [],
                     todaySigned: false,
                 });
@@ -337,6 +341,7 @@ Page({
             makeupEnabled: points.makeup_enabled,
             makeupUsed: points.makeup_used,
             makeupLimit: points.makeup_limit,
+            makeupUnlimited: points.makeup_unlimited,
         };
         if (this.data.user) {
             // 同步回用户对象，快照里存的也是最新积分，冷启动不会显示上一次的旧分。
@@ -378,7 +383,11 @@ Page({
         const todayText = dateUtil.today();
         const prefix = dateUtil.monthPrefix(this.data.calendarYear, this.data.calendarMonth);
         const signedMap = {};
-        list.forEach(function (row) { signedMap[row.date] = true; });
+        const makeupMap = {};
+        list.forEach(function (row) {
+            signedMap[row.date] = true;
+            if (row.makeup) makeupMap[row.date] = true;
+        });
         let monthCount = 0;
         Object.keys(signedMap).forEach(function (key) {
             if (key.indexOf(prefix) === 0) monthCount += 1;
@@ -387,7 +396,7 @@ Page({
         this._rowsTaskId = taskId || null;
         this.setData({
             today: todayText,
-            calendarCells: dateUtil.buildMonthCells(this.data.calendarYear, this.data.calendarMonth, signedMap, todayText),
+            calendarCells: dateUtil.buildMonthCells(this.data.calendarYear, this.data.calendarMonth, signedMap, todayText, makeupMap),
             todaySigned: !!signedMap[todayText],
             stats: {
                 monthCount: monthCount,
@@ -848,7 +857,8 @@ Page({
         if (dataset.today && dataset.signed) {
             mode = 'cancel';
         } else if (dataset.yesterday && !dataset.signed
-            && this.data.makeupEnabled && this.data.makeupUsed < this.data.makeupLimit) {
+            && this.data.makeupEnabled
+            && (this.data.makeupUnlimited || this.data.makeupUsed < this.data.makeupLimit)) {
             mode = 'makeup';
         }
         if (!mode) return;
