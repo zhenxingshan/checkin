@@ -242,6 +242,26 @@ Page({
         }
     },
 
+    // 转发给好友：用当天鼓励语做标题，带自定义路径，好友点开直接进签到页。
+    onShareAppMessage() {
+        const text = this.data.encourageText || '记录每一天的小坚持';
+        return {
+            title: '点卯小记 · ' + text,
+            path: '/pages/index/index',
+            imageUrl: '/images/share-cover.jpg',
+        };
+    },
+
+    // 分享到朋友圈：走「分享到朋友圈」入口时提供标题；不设置 query 时默认整页。
+    onShareTimeline() {
+        const text = this.data.encourageText || '记录每一天的小坚持';
+        return {
+            title: '点卯小记 · ' + text,
+            query: '',
+            imageUrl: '/images/share-cover.jpg',
+        };
+    },
+
     onHide() {
         this.clearCancelHold();
     },
